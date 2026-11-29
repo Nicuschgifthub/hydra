@@ -9,6 +9,7 @@ homepage = "https://codezero.build"
 readme = "README.md"
 keywords = ["codezero", "cli", "setup"]
 categories = ["command-line-utilities"]
+exclude = ["/npm", "/.github"]
 
 [dependencies]
 anyhow = "1.0.102"

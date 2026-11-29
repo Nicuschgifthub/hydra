@@ -1,6 +1,6 @@
 use std::{fs, path::PathBuf};
 
-use rand::{Rng, distributions::Alphanumeric};
+use rand::{RngExt, distr::Alphanumeric};
 use serde::Deserialize;
 use serde_json::{Map, Value};
 
@@ -33,11 +33,12 @@ fn raw_url(path: &str, name: &str) -> String {
 
 fn fetch_raw_from(path: &str, name: &str) -> Result<String, Box<ureq::Error>> {
     ureq::get(&raw_url(path, name))
-        .set("User-Agent", "codezero-cli")
+        .header("User-Agent", "codezero-cli")
         .call()
         .map_err(Box::new)?
-        .into_string()
-        .map_err(|error| Box::new(ureq::Error::from(std::io::Error::other(error))))
+        .body_mut()
+        .read_to_string()
+        .map_err(Box::new)
 }
 
 fn fetch_raw(name: &str) -> anyhow::Result<String> {
@@ -51,7 +52,7 @@ fn fetch_raw(name: &str) -> anyhow::Result<String> {
 fn fetch_template(name: &str) -> anyhow::Result<String> {
     match fetch_raw_from(RETICULUM_BUNDLE_PATH, name) {
         Ok(content) => Ok(content),
-        Err(boxed) if matches!(*boxed, ureq::Error::Status(404, _)) => {
+        Err(boxed) if matches!(*boxed, ureq::Error::StatusCode(404)) => {
             fetch_raw_from(RETICULUM_LEGACY_BUNDLE_PATH, name)
                 .map_err(|error| anyhow::anyhow!("Couldn't fetch {name}: {error}"))
         }
@@ -246,8 +247,8 @@ pub fn default_choice(options: &[Choice]) -> Option<&Choice> {
 
 /// A random alphanumeric string suitable for use as a shared secret/token.
 pub fn generate_token(length: usize) -> String {
-    rand::thread_rng()
-        .sample_iter(&Alphanumeric)
+    rand::rng()
+        .sample_iter(Alphanumeric)
         .take(length)
         .map(char::from)
         .collect()

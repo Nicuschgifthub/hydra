@@ -16,7 +16,7 @@ mod update_check;
 
 #[derive(Parser)]
 #[command(name = "codezero")]
-#[command(version = "0.1.0")]
+#[command(version)]
 #[command(about = "Get CodeZero running on your machine")]
 struct Cli {
     /// EXPERIMENTAL: hard-update CodeZero to the latest build in place, keeping your setup.
@@ -187,5 +187,21 @@ fn main() -> anyhow::Result<()> {
         } => command::logs::logs(service, follow, tail),
         // Handled above, before preflight.
         Commands::CheckUpdates => Ok(()),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use clap::CommandFactory;
+
+    #[test]
+    fn version_comes_from_cargo_toml() {
+        // The release workflow sets the Cargo.toml version from the git tag,
+        // so `codezero -V` must report it rather than a hardcoded string.
+        assert_eq!(
+            Cli::command().get_version(),
+            Some(env!("CARGO_PKG_VERSION"))
+        );
     }
 }

@@ -23,11 +23,17 @@ brew install code0-tech/tap/codezero
 cargo install codezero
 ```
 
-**npm:**
+**npm** (Node.js 18+):
 
 ```sh
 npm install -g @code0-tech/cli
 ```
+
+The npm package is a thin wrapper: on install it downloads the prebuilt `codezero` binary for your
+OS/arch from the matching GitHub release and verifies it against `checksums.txt`. If install
+scripts are skipped (`--ignore-scripts`, pnpm without `trustedDependencies`, ...), the binary is
+downloaded on first run instead. Prebuilt binaries cover Linux x86_64, macOS x86_64/arm64 and
+Windows x86_64.
 
 **Prebuilt binary:** grab the archive for your OS/arch from the
 [latest release](https://github.com/code0-tech/hydra/releases/latest) and put the extracted
@@ -42,7 +48,7 @@ cargo build --release
 ./target/release/codezero --help
 ```
 
-Every method produces a standalone binary — neither the setup wizard nor the action catalog is
+Every method ends up with the same standalone binary — neither the setup wizard nor the action catalog is
 baked in. Both are fetched live at runtime (the wizard bundle from `reticulum`, the action catalog
 from `centaurus`), so it works from any directory without those repos checked out nearby, and
 updating either never requires a new `codezero` release. `--bundle`/`--index` still let you point
@@ -116,3 +122,11 @@ the source the same way `setup` does.
 - Installed actions each get their own compose fragment under `.codezero/actions/`, merged on top of
   the base stack via `docker compose -f base.yml -f actions/*.yml`.
 
+
+## Releasing
+
+Pushing a `vX.Y.Z` tag runs `.github/workflows/release.yml`: it builds the binaries for every
+supported platform, attaches them (plus `checksums.txt`) to a GitHub release, then publishes the
+`codezero` crate to crates.io and `@code0-tech/cli` to npm. The version comes from the tag, so
+`Cargo.toml`/`package.json` never need a manual bump. Both registries use trusted publishing (OIDC
+from the `packages` environment), with no static tokens.

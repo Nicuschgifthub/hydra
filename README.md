@@ -35,6 +35,22 @@ scripts are skipped (`--ignore-scripts`, pnpm without `trustedDependencies`, ...
 downloaded on first run instead. Prebuilt binaries cover Linux x86_64, macOS x86_64/arm64 and
 Windows x86_64.
 
+**mise:**
+
+```sh
+mise use -g github:code0-tech/hydra
+```
+
+[mise](https://mise.jdx.dev) installs the prebuilt binary straight from the GitHub releases, so it
+covers the same platforms as the npm package. To pin a version per project instead, drop `-g` and
+add a version (`mise use github:code0-tech/hydra@0.0.4`), which writes it to that directory's
+`mise.toml`:
+
+```toml
+[tools]
+"github:code0-tech/hydra" = "0.0.4"
+```
+
 **Prebuilt binary:** grab the archive for your OS/arch from the
 [latest release](https://github.com/code0-tech/hydra/releases/latest) and put the extracted
 `codezero` on your `PATH`.
